@@ -250,36 +250,57 @@ void KlipperPrinter::disconnect()
 
 Macros KlipperPrinter::get_macros()
 {
-    HTTPClient client;
     Macros macros = {0};
+    JsonDocument objects_doc;
+    JsonDocument help_doc;
+    HTTPClient client;
 
-    configure_http_client(client, "/printer/gcode/help", true, 1000);
+    configure_http_client(client, "/printer/objects/list", true, 1000);
     int http_code = client.GET();
 
-    if (http_code == 200){
-        JsonDocument doc;
-        deserializeJson(doc, client.getStream());
-        return parse_macros(doc);
+    if (http_code != 200)
+    {
+        client.end();
+        return macros;
     }
 
-    return macros;
+    DeserializationError error = deserializeJson(objects_doc, client.getStream());
+    client.end();
+    if (error)
+    {
+        return macros;
+    }
+
+    configure_http_client(client, "/printer/gcode/help", true, 1000);
+    http_code = client.GET();
+    if (http_code != 200)
+    {
+        client.end();
+        return macros;
+    }
+
+    error = deserializeJson(help_doc, client.getStream());
+    client.end();
+    if (error)
+    {
+        return macros;
+    }
+
+    return parse_macros(help_doc, objects_doc);
 }
 
 int KlipperPrinter::get_macros_count()
 {
-    HTTPClient client;
-    configure_http_client(client, "/printer/gcode/help", true, 1000);
+    Macros macros = get_macros();
+    int count = macros.success ? macros.count : 0;
 
-    int http_code = client.GET();
+    for (unsigned int i = 0; i < macros.count; i++)
+    {
+        free(macros.macros[i]);
+    }
 
-    if (http_code == 200){
-        JsonDocument doc;
-        deserializeJson(doc, client.getStream());
-        return parse_macros_count(doc);
-    }
-    else {
-        return 0;
-    }
+    free(macros.macros);
+    return count;
 }
 
 bool KlipperPrinter::execute_macro(const char* macro)

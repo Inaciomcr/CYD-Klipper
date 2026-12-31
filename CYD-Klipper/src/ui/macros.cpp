@@ -28,7 +28,7 @@ int macros_add_macros_to_panel(lv_obj_t * root_panel, BasePrinter* printer)
         return 0;
     }
 
-    if (global_config.sort_macros)
+    if (global_config.sort_macros && macros.count > 1)
     {
         std::sort(macros.macros, macros.macros + macros.count, [](const char *a, const char *b)
                   { return strcmp(a, b) < 0; });

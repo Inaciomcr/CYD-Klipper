@@ -1,6 +1,7 @@
 #include "../printer_integration.hpp"
 #include "klipper_printer_integration.hpp"
 #include <ArduinoJson.h>
+#include <ctype.h>
 
 int KlipperPrinter::parse_slicer_time_estimate(JsonDocument &in)
 {
@@ -228,45 +229,111 @@ void KlipperPrinter::parse_state_min(JsonDocument &in, PrinterDataMinimal* data)
     }
 }
 
-Macros KlipperPrinter::parse_macros(JsonDocument &in)
+static bool string_equals_ignore_case(const char *left, const char *right)
 {
-    JsonObject result = in["result"];
+    if (left == nullptr || right == nullptr)
+    {
+        return false;
+    }
+
+    while (*left != '\0' && *right != '\0')
+    {
+        if (tolower((unsigned char)*left) != tolower((unsigned char)*right))
+        {
+            return false;
+        }
+
+        left++;
+        right++;
+    }
+
+    return *left == '\0' && *right == '\0';
+}
+
+static const char *get_gcode_macro_name(const char *object_name)
+{
+    static const char prefix[] = "gcode_macro ";
+    const size_t prefix_length = sizeof(prefix) - 1;
+
+    if (object_name == nullptr || strlen(object_name) <= prefix_length)
+    {
+        return nullptr;
+    }
+
+    for (size_t i = 0; i < prefix_length; i++)
+    {
+        if (tolower((unsigned char)object_name[i]) != tolower((unsigned char)prefix[i]))
+        {
+            return nullptr;
+        }
+    }
+
+    return object_name + prefix_length;
+}
+
+static bool is_macro_hidden(JsonObject help, const char *macro_name)
+{
+    for (JsonPair command : help)
+    {
+        if (string_equals_ignore_case(command.key().c_str(), macro_name))
+        {
+            const char *description = command.value().as<const char *>();
+            return description != nullptr && strcmp(description, "CYD_HIDE_MACRO") == 0;
+        }
+    }
+
+    return false;
+}
+
+Macros KlipperPrinter::parse_macros(JsonDocument &help_response, JsonDocument &objects_response)
+{
     Macros macros = {0};
-    macros.macros = (char **)malloc(sizeof(char *) * 32);
-    macros.count = 0;
+
+    JsonObject help = help_response["result"];
+    JsonArray objects = objects_response["result"]["objects"];
+    if (help.isNull() || objects.isNull())
+    {
+        return macros;
+    }
+
+    if (objects.size() > 0)
+    {
+        macros.macros = (char **)malloc(sizeof(char *) * objects.size());
+        if (macros.macros == nullptr)
+        {
+            return macros;
+        }
+    }
+
     macros.success = true;
 
-    for (JsonPair i : result)
+    for (JsonVariant object : objects)
     {
-        const char *key = i.key().c_str();
-        const char *value = i.value().as<String>().c_str();
-        if (strcmp(value, "CYD_SCREEN_MACRO") == 0)
+        const char *macro_name = get_gcode_macro_name(object.as<const char *>());
+        if (macro_name == nullptr || is_macro_hidden(help, macro_name))
         {
-            char *macro = (char *)malloc(strlen(key) + 1);
-            strcpy(macro, key);
-            macros.macros[macros.count++] = macro;
+            continue;
         }
+
+        char *macro = (char *)malloc(strlen(macro_name) + 1);
+        if (macro == nullptr)
+        {
+            for (unsigned int i = 0; i < macros.count; i++)
+            {
+                free(macros.macros[i]);
+            }
+            free(macros.macros);
+            macros.macros = nullptr;
+            macros.count = 0;
+            macros.success = false;
+            return macros;
+        }
+
+        strcpy(macro, macro_name);
+        macros.macros[macros.count++] = macro;
     }
 
     return macros;
-}
-
-int KlipperPrinter::parse_macros_count(JsonDocument &in)
-{
-    JsonObject result = in["result"];
-
-    int count = 0;
-
-    for (JsonPair i : result)
-    {
-        const char *value = i.value().as<String>().c_str();
-        if (strcmp(value, "CYD_SCREEN_MACRO") == 0)
-        {
-            count++;
-        }
-    }
-
-    return count;
 }
 
 PowerDevices KlipperPrinter::parse_power_devices(JsonDocument &in)

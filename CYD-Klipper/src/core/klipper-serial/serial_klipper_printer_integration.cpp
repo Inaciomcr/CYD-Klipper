@@ -225,10 +225,13 @@ PrinterDataMinimal SerialKlipperPrinter::fetch_min()
 Macros SerialKlipperPrinter::get_macros()
 {
     Macros macros = {0};
-    JsonDocument doc;
-    if (make_serial_request(doc, 1000, HttpGet, "/printer/gcode/help"))
+    JsonDocument objects_doc;
+    JsonDocument help_doc;
+
+    if (make_serial_request(objects_doc, 1000, HttpGet, "/printer/objects/list")
+        && make_serial_request(help_doc, 1000, HttpGet, "/printer/gcode/help"))
     {
-        macros = parse_macros(doc);
+        macros = parse_macros(help_doc, objects_doc);
     }
 
     return macros;
@@ -236,13 +239,16 @@ Macros SerialKlipperPrinter::get_macros()
 
 int SerialKlipperPrinter::get_macros_count()
 {
-    JsonDocument doc;
-    if (make_serial_request(doc, 1000, HttpGet, "/printer/gcode/help"))
+    Macros macros = get_macros();
+    int count = macros.success ? macros.count : 0;
+
+    for (unsigned int i = 0; i < macros.count; i++)
     {
-        return parse_macros_count(doc);
+        free(macros.macros[i]);
     }
 
-    return 0; 
+    free(macros.macros);
+    return count;
 }
 
 PowerDevices SerialKlipperPrinter::get_power_devices()

@@ -28,8 +28,7 @@ class KlipperPrinter : public BasePrinter
         int parse_slicer_time_estimate(JsonDocument& in);
         void parse_state(JsonDocument& in);
         void parse_state_min(JsonDocument &in, PrinterDataMinimal* data);
-        Macros parse_macros(JsonDocument &in);
-        int parse_macros_count(JsonDocument &in);
+        Macros parse_macros(JsonDocument &help, JsonDocument &objects);
         PowerDevices parse_power_devices(JsonDocument &in);
         int parse_power_devices_count(JsonDocument &in);
         void parse_file_list(JsonDocument &in, std::list<KlipperFileSystemFile> &files, int fetch_limit);
