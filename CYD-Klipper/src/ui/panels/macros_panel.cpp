@@ -33,7 +33,7 @@ void macros_panel_init(lv_obj_t* panel) {
         if (get_current_printer()->printer_config->printer_type == PrinterType::PrinterTypeKlipper
             || get_current_printer()->printer_config->printer_type == PrinterType::PrinterTypeKlipperSerial)
         {
-            lv_label_set_text(label, "No macros found.\nKlipper macros are shown here\nunless their description is\n\"CYD_HIDE_MACRO\".");
+            lv_label_set_text(label, "No macros found.\nMacros starting with \"_\" or\nmarked \"CYD_HIDE_MACRO\" are\nhidden.");
         }
         else 
         {

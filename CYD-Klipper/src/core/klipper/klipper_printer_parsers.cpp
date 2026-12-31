@@ -310,7 +310,7 @@ Macros KlipperPrinter::parse_macros(JsonDocument &help_response, JsonDocument &o
     for (JsonVariant object : objects)
     {
         const char *macro_name = get_gcode_macro_name(object.as<const char *>());
-        if (macro_name == nullptr || is_macro_hidden(help, macro_name))
+        if (macro_name == nullptr || macro_name[0] == '_' || is_macro_hidden(help, macro_name))
         {
             continue;
         }
