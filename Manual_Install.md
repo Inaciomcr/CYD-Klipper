@@ -4,16 +4,16 @@
 
 #### Release firmware image
 
-1. Go to [the releases tab](https://github.com/suchmememanyskill/CYD-Klipper/releases), and download the latest `firmware.zip` release.
+1. Go to [the releases tab](https://github.com/Inaciomcr/CYD-Klipper/releases), and download the latest `firmware.zip` release.
 2. Open the firmware.zip archive you just downloaded, open the corresponding folder for your screen, then extract `merged_firmware.bin`
 
 This merged_firmware.bin file is a ready to flash image. Note that flashing this image does wipe your current configuration.
 
 #### Developer firmware image
-On every change made in this repository, [Github Actions](https://github.com/suchmememanyskill/CYD-Klipper/actions) automatically builds the firmware images for various screens.
+On every change made in this repository, [Github Actions](https://github.com/Inaciomcr/CYD-Klipper/actions) automatically builds the firmware images for various screens.
 
 0. Make sure you are logged into github
-1. Go to a [Github Actions](https://github.com/suchmememanyskill/CYD-Klipper/actions) build summary, then download the `firmware` Artifact.
+1. Go to a [Github Actions](https://github.com/Inaciomcr/CYD-Klipper/actions) build summary, then download the `firmware` Artifact.
 2. Open the firmware.zip archive you just downloaded, open the corresponding folder for your screen, then extract `merged_firmware.bin`
 
 This merged_firmware.bin file is a ready to flash image. Note that flashing this image does wipe your current configuration.
@@ -34,7 +34,7 @@ This merged_firmware.bin file is a ready to flash image. Note that flashing this
     - [Visual Studio Code](https://code.visualstudio.com/) and install the PlatformIO IDE plugin. 
     - [Git](https://git-scm.com/download/win)
 1. Download the source code of CYD-Klipper
-    - This can be done via the `git clone https://github.com/suchmememanyskill/CYD-Klipper` command or via the green `<> Code` button on Github
+    - This can be done via the `git clone https://github.com/Inaciomcr/CYD-Klipper` command or via the green `<> Code` button on Github
 2. Open the CYD-Klipper folder inside the CYD-Klipper folder in Visual Studio Code
 3. Click on the Alien/Bug tab (PlatformIO) on the left
 4. Expand the folder/tab for your specific screen
