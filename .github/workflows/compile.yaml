@@ -20,7 +20,7 @@ jobs:
     runs-on: windows-latest
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
           
@@ -31,7 +31,7 @@ jobs:
       #      ~/.platformio/.cache
       #    key: ${{ runner.os }}-pio-cyd-klipper
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.13'
 
@@ -42,14 +42,23 @@ jobs:
         run: |
           python3 ci.py
 
+      - name: Set artifact build metadata
+        id: build_meta
+        shell: pwsh
+        run: |
+          $date = [DateTime]::UtcNow.ToString('yyyy-MM-dd')
+          $build = '{0:D2}' -f [int]$env:GITHUB_RUN_NUMBER
+          "date=$date" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          "build=$build" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+
       - name: Upload artifact 
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
-          name: firmware
+          name: firmware-${{ steps.build_meta.outputs.date }}-Build_${{ steps.build_meta.outputs.build }}
           path: ./out 
 
       - name: Upload GitHub Page Artifact
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v5
 
   deploy:
     environment:
@@ -65,5 +74,4 @@ jobs:
 
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4
-  
+        uses: actions/deploy-pages@v5
